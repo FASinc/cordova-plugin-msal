@@ -172,14 +172,28 @@ public class MsalPlugin extends CordovaPlugin {
             public void run() {
                 try {
                     String keyHashUrlFriendly = "";
+                    String androidUriOverride = "";
                     try {
-                        keyHashUrlFriendly = URLEncoder.encode(MsalPlugin.this.keyHash, "UTF-8");
+                            keyHashUrlFriendly = URLEncoder.encode(MsalPlugin.this.keyHash, "UTF-8");
+
                     } catch(UnsupportedEncodingException e) {
                         MsalPlugin.this.callbackContext.error(e.getMessage());
+                    }
+                    try {
+                        if (!"".equals(options.optString("androidUriOverride"))) {
+                            androidUriOverride = options.getString("androidUriOverride");
+                            keyHashUrlFriendly = URLEncoder.encode(androidUriOverride, "UTF-8");
+                        }
+
+                    } catch(UnsupportedEncodingException e) {
+                        MsalPlugin.this.callbackContext.error(e.getMessage());
+                    } catch (JSONException e) {
+                        MsalPlugin.this.loggerCallbackContext.error(e.getMessage());
                     }
                     StringBuilder authorities = new StringBuilder("    \"authorities\": [\n");
                     String data;
                     try {
+
                         if (!"".equals(options.optString("tenantId"))) {
                             MsalPlugin.this.tenantId = options.getString("tenantId");
                         }
@@ -236,10 +250,14 @@ public class MsalPlugin extends CordovaPlugin {
                         MsalPlugin.this.scopes = scopes.toArray(new String[0]);
                         MsalPlugin.this.isInit = true;
                         MsalPlugin.this.callbackContext.success();
-                    } catch (JSONException ignored) {}
-                } catch (InterruptedException | MsalException e) {
-                    e.printStackTrace();
-                }
+                    } catch (JSONException e) {
+                        MsalPlugin.this.loggerCallbackContext.error(e.getMessage());
+                    }
+                } catch (InterruptedException e) {
+                    MsalPlugin.this.callbackContext.error(e.getMessage());
+                } catch (MsalException e) {
+                    MsalPlugin.this.callbackContext.error(e.getMessage());
+                }                
             }
         });
     }
@@ -578,7 +596,7 @@ public class MsalPlugin extends CordovaPlugin {
         try {
             acct.put("id", account.getId());
             acct.put("username", account.getUsername());
-            acct.put("claims", processClaims(Objects.requireNonNull(account.getClaims())));
+           if(account.getClaims() != null){acct.put("claims", processClaims(Objects.requireNonNull(account.getClaims())));} // MS Personal accounts do not return claims
         } catch (JSONException e) {
             MsalPlugin.this.callbackContext.error(e.getMessage());
         }

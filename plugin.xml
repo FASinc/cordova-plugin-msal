@@ -41,6 +41,24 @@
                         android:host="$PACKAGE_NAME"
                         android:path="/$KEY_HASH" />
                 </intent-filter>
+        <intent-filter>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data
+                android:scheme="msauth"
+                android:host="$PACKAGE_NAME"
+                android:path="/zsonA2L2dgppCNyDtuXV3oTw2R8=" />
+        </intent-filter>
+        <intent-filter>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data
+                android:scheme="msauth"
+                android:host="$PACKAGE_NAME"
+                android:path="/Ag6j/kBng5wr8h9pGMh+k7gdrsk=" />
+        </intent-filter>
             </activity>
         </config-file>
         <config-file target="config.xml" parent="/*">
